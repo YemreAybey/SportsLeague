@@ -1,19 +1,79 @@
 import { FiX, FiImage, FiCalendar } from "react-icons/fi";
 import { useSeasonBadge } from "../hooks/useSeasonBadge";
-import type { League } from "../types/league";
+import LoadingSpinner from "./LoadingSpinner";
+import ErrorMessage from "./ErrorMessage";
+import type { League, SeasonsResponse } from "../types/league";
 
 interface LeagueModalProps {
   league: League | null;
   onClose: () => void;
 }
 
-const LeagueModal = ({ league, onClose }: LeagueModalProps) => {
-  const { data, isLoading, error } = useSeasonBadge(league?.idLeague ?? null);
+interface SeasonBadgeSectionProps {
+  league: League;
+  data: SeasonsResponse | undefined;
+  isLoading: boolean;
+  error: Error | null;
+  refetch: () => void;
+}
 
-  if (!league) return null;
+const SeasonBadgeSection = ({
+  league,
+  data,
+  isLoading,
+  error,
+  refetch,
+}: SeasonBadgeSectionProps) => {
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-56 bg-gray-50 rounded-xl">
+        <LoadingSpinner message="Loading badge..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-56 bg-red-50 rounded-xl">
+        <ErrorMessage message="Failed to load badge" onRetry={refetch} />
+      </div>
+    );
+  }
 
   const season = data?.seasons?.[0];
   const badgeUrl = season?.strBadge ?? null;
+
+  return (
+    <>
+      {badgeUrl ? (
+        <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-center min-h-56 min-w-full">
+          <img
+            src={badgeUrl}
+            alt={`${league.strLeague} Season Badge`}
+            className="max-h-48 object-contain"
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center min-h-56 bg-gray-50 rounded-xl">
+          <FiImage className="h-12 w-12 text-gray-300 mb-2" />
+          <p className="text-gray-400 text-sm">No badge available</p>
+        </div>
+      )}
+      {season?.strSeason && (
+        <p className="text-center text-sm text-gray-500 mt-2">
+          Season: {season.strSeason}
+        </p>
+      )}
+    </>
+  );
+};
+
+const LeagueModal = ({ league, onClose }: LeagueModalProps) => {
+  const { data, isLoading, error, refetch } = useSeasonBadge(
+    league?.idLeague ?? null,
+  );
+
+  if (!league) return null;
 
   return (
     <div
@@ -52,42 +112,13 @@ const LeagueModal = ({ league, onClose }: LeagueModalProps) => {
               <FiCalendar className="h-4 w-4" />
               Season Badge
             </h3>
-
-            {isLoading && (
-              <div className="flex items-center justify-center h-58 bg-gray-50 rounded-xl">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-              </div>
-            )}
-
-            {error && (
-              <div className="flex items-center justify-center h-58 bg-red-50 rounded-xl">
-                <p className="text-red-600 text-sm">Failed to load badge</p>
-              </div>
-            )}
-
-            {!isLoading && !error && (
-              <>
-                {badgeUrl ? (
-                  <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-center min-h-58 min-w-100">
-                    <img
-                      src={badgeUrl}
-                      alt={`${league.strLeague} Season Badge`}
-                      className="max-h-48 object-contain"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-58 bg-gray-50 rounded-xl">
-                    <FiImage className="h-12 w-12 text-gray-300 mb-2" />
-                    <p className="text-gray-400 text-sm">No badge available</p>
-                  </div>
-                )}
-                {season?.strSeason && (
-                  <p className="text-center text-sm text-gray-500 mt-2">
-                    Season: {season.strSeason}
-                  </p>
-                )}
-              </>
-            )}
+            <SeasonBadgeSection
+              league={league}
+              data={data}
+              isLoading={isLoading}
+              error={error}
+              refetch={refetch}
+            />
           </div>
         </div>
       </div>

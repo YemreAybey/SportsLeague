@@ -35,9 +35,9 @@ function App() {
     useFilterParams();
   const [selectedLeague, setSelectedLeague] = useState<League | null>(null);
 
-  const { data, isLoading, error, refetch } = useLeagues();
+  const { data, isLoading, error, refetch, isFetching } = useLeagues();
 
-  const debouncedSearch = useDebounce(filters.search, 500);
+  const debouncedSearch = useDebounce(filters.search);
 
   const filteredLeagues = getFilteredLeagues(
     data?.leagues ?? [],
@@ -68,7 +68,7 @@ function App() {
       />
 
       <LeaguesContent
-        isLoading={isLoading}
+        isLoading={isLoading || isFetching}
         error={error}
         refetch={refetch}
         filteredLeagues={filteredLeagues}

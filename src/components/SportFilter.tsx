@@ -1,4 +1,4 @@
-import { FiChevronDown, FiFilter } from 'react-icons/fi';
+import { FiChevronDown, FiFilter } from "react-icons/fi";
 
 interface SportFilterProps {
   sports: string[];
@@ -18,7 +18,7 @@ const SportFilter = ({ sports, selectedSport, onChange }: SportFilterProps) => {
         className="w-full pl-9 pr-10 py-3 border border-gray-300 rounded-xl 
                    focus:ring-2 focus:ring-blue-500 focus:border-transparent
                    bg-white shadow-sm transition-all duration-200
-                   appearance-none cursor-pointer text-gray-700"
+                   appearance-none cursor-pointer text-gray-700 min-w-48"
       >
         <option value="">All Sports</option>
         {sports.map((sport) => (
