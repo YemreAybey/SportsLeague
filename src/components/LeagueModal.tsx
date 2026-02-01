@@ -54,13 +54,13 @@ const LeagueModal = ({ league, onClose }: LeagueModalProps) => {
             </h3>
 
             {isLoading && (
-              <div className="flex items-center justify-center h-48 bg-gray-50 rounded-xl">
+              <div className="flex items-center justify-center h-58 bg-gray-50 rounded-xl">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
               </div>
             )}
 
             {error && (
-              <div className="flex items-center justify-center h-48 bg-red-50 rounded-xl">
+              <div className="flex items-center justify-center h-58 bg-red-50 rounded-xl">
                 <p className="text-red-600 text-sm">Failed to load badge</p>
               </div>
             )}
@@ -68,7 +68,7 @@ const LeagueModal = ({ league, onClose }: LeagueModalProps) => {
             {!isLoading && !error && (
               <>
                 {badgeUrl ? (
-                  <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-center">
+                  <div className="bg-gray-50 rounded-xl p-4 flex items-center justify-center min-h-58 min-w-100">
                     <img
                       src={badgeUrl}
                       alt={`${league.strLeague} Season Badge`}
@@ -76,7 +76,7 @@ const LeagueModal = ({ league, onClose }: LeagueModalProps) => {
                     />
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-48 bg-gray-50 rounded-xl">
+                  <div className="flex flex-col items-center justify-center h-58 bg-gray-50 rounded-xl">
                     <FiImage className="h-12 w-12 text-gray-300 mb-2" />
                     <p className="text-gray-400 text-sm">No badge available</p>
                   </div>
